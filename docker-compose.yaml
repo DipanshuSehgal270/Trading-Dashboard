@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # Relational Database Storage Cluster
+  database:
+    image: mysql:8.0
+    container_name: trading-mysql-container
+    environment:
+      MYSQL_DATABASE: trading_db
+      MYSQL_ROOT_PASSWORD: secure_dev_password
+    ports:
+      - "3360:3306"
+    volumes:
+      - mysql_data_volume:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psecure_dev_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - application-mesh
+
+  # Node.js REST Processing Service Engine
+  backend-engine:
+    build: ./backend
+    container_name: trading-backend-container
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=database
+      - DB_USER=root
+      - DB_PASSWORD=secure_dev_password
+      - DB_NAME=trading_db
+      - PORT=5000
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - application-mesh
+
+  # Static SPA UI Client Application
+  frontend-client:
+    build: ./frontend
+    container_name: trading-frontend-container
+    ports:
+      - "80:80"
+    depends_on:
+      - backend-engine
+    networks:
+      - application-mesh
+
+volumes:
+  mysql_data_volume:
+
+networks:
+  application-mesh:
+    driver: bridge
