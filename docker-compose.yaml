@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # Relational Database Storage Cluster
+  # MYSQL
   database:
     image: mysql:8.0
     container_name: trading-mysql-container
@@ -20,7 +20,7 @@ services:
     networks:
       - application-mesh
 
-  # Node.js REST Processing Service Engine
+  # Node.js 
   backend-engine:
     build: ./backend
     container_name: trading-backend-container
@@ -38,7 +38,7 @@ services:
     networks:
       - application-mesh
 
-  # Static SPA UI Client Application
+  # React
   frontend-client:
     build: ./frontend
     container_name: trading-frontend-container
